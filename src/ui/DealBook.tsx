@@ -214,7 +214,6 @@ function Thumbnail({ index }: { index: number }) {
   const [src, setSrc] = useState<string>();
   useEffect(() => {
     let active = true;
-    let url = "";
     raw[index]()
       .then(({ default: svg }) => {
         if (!active) return;
@@ -225,13 +224,11 @@ function Thumbnail({ index }: { index: number }) {
             "</style>",
             "@media (prefers-color-scheme: dark) { * { animation-delay: -5.6s !important } }</style>",
           );
-        url = URL.createObjectURL(new Blob([still], { type: "image/svg+xml" }));
-        setSrc(url);
+        setSrc("data:image/svg+xml;charset=utf-8," + encodeURIComponent(still));
       })
       .catch(() => {});
     return () => {
       active = false;
-      if (url) URL.revokeObjectURL(url);
     };
   }, [index]);
   return <img alt="" src={src} style={{ colorScheme: "inherit" }} />;
