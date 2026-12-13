@@ -2,7 +2,6 @@ import LoadingFeedback from "./ui/LoadingFeedback";
 import {
   lazy,
   Suspense,
-  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -29,6 +28,10 @@ import { calculate } from "./finance/model";
 import type { Assumptions, Model } from "./finance/types";
 import { money, pct, multiple } from "./ui/format";
 import Inputs from "./ui/Inputs";
+import { PropertyLabel, Highlights, Returns } from "./ui/DealBook";
+import { monthlyFromAnnual } from "./finance/sharedSample";
+import { uid } from "./advanced/defaults";
+import { validateProject } from "./advanced/engine/validation";
 import StartPage from "./ui/StartPage";
 import { RefinanceCheck, SellVsHold } from "./ui/Transactions";
 import MobileDisclosure, { useNarrow } from "./ui/MobileDisclosure";
@@ -45,9 +48,7 @@ const ImportRentRoll = lazy(() => import("./ui/ImportRentRoll"));
 const AdvancedWorkspace = lazy(() => import("./advanced/AdvancedWorkspace"));
 import type { ScenarioSettings } from "./ui/Sensitivity";
 import Insights from "./ui/Insights";
-import CountUp from "./ui/CountUp";
 import DealSummary from "./ui/DealSummary";
-import Sparkle from "./ui/Sparkle";
 import { swap } from "./ui/viewTransition";
 import { originOf, provenance } from "./data/provenance";
 import { download, projectionCsv, debtCsv } from "./data/export";
@@ -69,17 +70,7 @@ type View =
   | "import"
   | "report"
   | "methodology";
-function Metrics({
-  m,
-  a,
-  celebrate,
-  onCelebrated,
-}: {
-  m: Model;
-  a: Assumptions;
-  celebrate: boolean;
-  onCelebrated: () => void;
-}) {
+function Metrics({ m, a }: { m: Model; a: Assumptions }) {
   const y = m.years[0];
   const data: [string, number | null, (v: number | null) => string, string][] =
     [
@@ -106,7 +97,6 @@ function Metrics({
     <div className="metrics">
       {data.map(([label, value, format, help], i) => (
         <div className={`metric ${i === 4 ? "accent-metric" : ""}`} key={label}>
-          {i === 4 && celebrate && <Sparkle onDone={onCelebrated} />}
           <span title={help}>
             {label}
             <span
@@ -118,9 +108,7 @@ function Metrics({
               i
             </span>
           </span>
-          <strong>
-            <CountUp value={value} format={format} />
-          </strong>
+          <strong>{format(value)}</strong>
           <small>
             {i === 4
               ? "Annual equity return"
@@ -180,15 +168,25 @@ function WorkspaceApp() {
   const [mobileEdited, setMobileEdited] = useState(false);
   const narrow = useNarrow(700);
   const [assumptionsOpen, setAssumptionsOpen] = useState(false);
-  // A new analysis opening to results gets one sparkle on its IRR (ADR-0006).
-  const [celebrate, setCelebrate] = useState(false);
-  const endCelebrate = useCallback(() => setCelebrate(false), []);
   const [scenarios, setScenarios] = useState<ScenarioSettings>({
     upside: {},
     downside: {},
   });
   const m = useMemo(() => calculate(a), [a]);
   // One highlight slides between sidebar items: to the hovered one, else the active one.
+  const inputs = useRef<HTMLDetailsElement>(null);
+  const editInputs = () => {
+    setAssumptionsOpen(true);
+    requestAnimationFrame(() => {
+      if (inputs.current) {
+        inputs.current.open = true;
+        inputs.current.scrollIntoView({ block: "start" });
+      }
+    });
+  };
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [home, advanced, view]);
   const navRef = useRef<HTMLElement>(null);
   const [hoverNav, setHoverNav] = useState<View | null>(null);
   const [pill, setPill] = useState<{
@@ -304,6 +302,31 @@ function WorkspaceApp() {
         : "#monthly",
     );
   };
+  function copyToMonthly() {
+    if (m.errors.length || a.units > 500) return;
+    const project = monthlyFromAnnual(a);
+    project.id = uid();
+    project.asOfEquity = 0;
+    project.lender.reserveAnnual = a.reserves * a.units;
+    project.lender.minDscr = a.minDscr ?? project.lender.minDscr;
+    project.lender.minYield = a.minDebtYield ?? project.lender.minYield;
+    project.lender.amortMonths = a.amortization * 12;
+    project.lender.maxLtv = a.ltv;
+    const errors = validateProject(project);
+    if (errors.length) {
+      window.alert(
+        "Check these assumptions before copying to the monthly planner.\n" +
+          errors.join("\n"),
+      );
+      return;
+    }
+    if (
+      window.confirm(
+        "Create a separate monthly project? Price, operating assumptions, loan terms and exit inputs carry over. Units start occupied at equal rents with economic vacancy modeled separately. Rent-roll totals are averaged. Scenarios, personal targets and source files stay here. Review the planner defaults before relying on results.",
+      )
+    )
+      openMonthly({ project });
+  }
   if (advanced)
     return (
       <Suspense
@@ -334,13 +357,24 @@ function WorkspaceApp() {
   if (home)
     return (
       <StartPage
+        openDeal={(item, where) =>
+          swap(() => {
+            setA(structuredClone(item.assumptions));
+            setScenarios(structuredClone(item.scenarios));
+            setHome(false);
+            setMobileEdited(false);
+            setAssumptionsOpen(where === "edit");
+            showView(where === "cash" ? "cash" : "overview");
+          }).then(() => {
+            if (where === "edit") editInputs();
+          })
+        }
         onOpen={openMonthly}
         onAnnual={(next, target) =>
           swap(() => {
             setA(next ?? structuredClone(demo));
             setHome(false);
             showView(target ?? "overview");
-            setCelebrate(!target);
           })
         }
       />
@@ -384,6 +418,7 @@ function WorkspaceApp() {
       </header>
       <div className="workspace">
         <aside className="nav-sidebar">
+          <PropertyLabel a={a} />
           <span className="nav-label">ANALYSIS WORKSPACE</span>
           <MobileDisclosure
             max={700}
@@ -432,7 +467,8 @@ function WorkspaceApp() {
           <div className="workspace-heading">
             <div>
               <div className="breadcrumbs">
-                Workspace <span>/</span> Multifamily acquisition
+                Analyze <span>/</span> Multifamily acquisition{" "}
+                {originOf(a) === "example" ? " · Sample data" : ""}
               </div>
               <h1>
                 {nav.find((n) => n.id === view)?.label ?? "Investment overview"}
@@ -449,7 +485,20 @@ function WorkspaceApp() {
                 {a.hold}-year hold
               </p>
             </div>
+            <div className="pi-actions">
+              <button className="pi-outline" onClick={() => setView("report")}>
+                <FileText />
+                Report
+              </button>
+              <button className="pi-primary" onClick={editInputs}>
+                <SlidersHorizontal />
+                Assumptions
+              </button>
+            </div>
           </div>
+          {view === "overview" && !m.errors.length && (
+            <Highlights a={a} m={m} />
+          )}
           {!m.errors.length && view !== "methodology" && view !== "import" && (
             <DealSummary
               a={a}
@@ -466,6 +515,17 @@ function WorkspaceApp() {
             />
           )}
           <div className="workspace-actions">
+            {a.units <= 500 ? (
+              <button
+                className="button small"
+                disabled={!!m.errors.length}
+                onClick={copyToMonthly}
+              >
+                Copy to monthly planner <ArrowUpRight size={14} />
+              </button>
+            ) : (
+              <small>Monthly copies support up to 500 units.</small>
+            )}
             <button
               className="button small"
               onClick={() => {
@@ -528,6 +588,7 @@ function WorkspaceApp() {
           <div className="analysis-layout">
             <details
               className="mobile-assumptions"
+              ref={inputs}
               open={!narrow || assumptionsOpen}
               onToggle={(e) =>
                 narrow && setAssumptionsOpen(e.currentTarget.open)
@@ -542,6 +603,11 @@ function WorkspaceApp() {
               }}
             >
               <summary>Edit assumptions</summary>
+              {narrow && assumptionsOpen && !m.errors.length && (
+                <div className="pi-live">
+                  <Returns a={a} m={m} />
+                </div>
+              )}
               <Inputs
                 a={a}
                 set={(next) => {
@@ -602,12 +668,7 @@ function WorkspaceApp() {
                           m.effectiveExitCap ?? a.exitCap,
                         )}
                       />
-                      <Metrics
-                        m={m}
-                        a={a}
-                        celebrate={celebrate}
-                        onCelebrated={endCelebrate}
-                      />
+                      <Metrics m={m} a={a} />
                       <div className="results-heading">
                         <h2>Investment performance</h2>
                         <span>
