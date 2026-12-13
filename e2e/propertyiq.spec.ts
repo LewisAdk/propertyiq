@@ -571,14 +571,14 @@ test("monthly wayfinding, exact project history, deep links and legal routing", 
     page.getByRole("tab", { name: "Lender quote comparison" }),
   ).toBeVisible();
   await page.evaluate(() => {
-    window.location.hash = "#contact";
+    window.location.hash = "#privacy";
   });
   await expect(
-    page.getByRole("heading", { name: "Contact PropertyIQ", exact: true }),
+    page.getByRole("heading", { name: "PropertyIQ - Privacy Policy", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Email abc@gmail.com" }),
-  ).toBeVisible();
+    page.getByRole("link", { name: "Contact", exact: true }),
+  ).toHaveCount(0);
 });
 test("live hash changes switch modes and retain legal pages", async ({
   page,
@@ -826,7 +826,6 @@ test("remaining quick and legal views are accessible and fit the viewport", asyn
     "#privacy",
     "#terms",
     "#disclaimer",
-    "#contact",
   ]) {
     await page.goto("/" + route);
     await expect(page.locator("main:visible")).toBeVisible();

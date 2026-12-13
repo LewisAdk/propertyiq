@@ -22,7 +22,7 @@ function LegalFooter({ current }: { current: LegalId | null }) {
           not professional appraisals, investment advice, or guarantees of
           financial performance.
         </p>
-        <nav aria-label="Legal and contact">
+        <nav aria-label="Legal">
           {legalIds.map((id) => (
             <a
               key={id}
@@ -89,11 +89,6 @@ function LegalPage({ id, onBack }: { id: LegalId; onBack: () => void }) {
             ))}
           </nav>
         </div>
-        {id === "contact" && (
-          <p className="contact-link">
-            <a href="mailto:abc@gmail.com">Email abc@gmail.com</a>
-          </p>
-        )}
         <div className="iq-legal-layout">
           <aside className="iq-legal-contents" aria-label="On this page">
             <span className="iq-eyebrow">ON THIS PAGE</span>

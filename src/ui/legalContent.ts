@@ -1,4 +1,4 @@
-export type LegalId = "privacy" | "terms" | "disclaimer" | "contact";
+export type LegalId = "privacy" | "terms" | "disclaimer";
 export type LegalSection = {
   title: string;
   paragraphs: string[];
@@ -50,7 +50,7 @@ export const legalDocuments: Record<LegalId, LegalDocument> = {
           "Operating the website and identifying input or calculation errors.",
         ],
         after: [
-          "If you contact the operator by email, voluntarily provided information may be used to respond to your inquiry and meet applicable legal obligations. Contact the operator at abc@gmail.com.",
+          "If you contact the operator by email, voluntarily provided information may be used to respond to your inquiry and meet applicable legal obligations.",
         ],
       },
       {
@@ -111,7 +111,7 @@ export const legalDocuments: Record<LegalId, LegalDocument> = {
           "Opt out of certain forms of information sharing or processing.",
         ],
         after: [
-          "For local-only information, use the browser controls described in section 6. Email abc@gmail.com for privacy inquiries. Applicable requests received by the operator will be addressed in accordance with legal requirements.",
+          "For local-only information, use the browser controls described in section 6. Applicable requests received by the operator will be addressed in accordance with legal requirements.",
         ],
       },
       {
@@ -292,27 +292,6 @@ export const legalDocuments: Record<LegalId, LegalDocument> = {
         title: "User Responsibility",
         paragraphs: [
           "By using PropertyIQ, you acknowledge that investment decisions remain your responsibility and that automated analysis should not be treated as a substitute for independent due diligence.",
-        ],
-      },
-    ],
-  },
-  contact: {
-    label: "Contact",
-    title: "Contact PropertyIQ",
-    introduction: ["PropertyIQ is operated by Lewis Adkins."],
-    sections: [
-      {
-        title: "Contact: abc@gmail.com",
-        paragraphs: [
-          "For support, feedback, or privacy inquiries, email abc@gmail.com. This website has no contact-submission form.",
-          "Do not enter sensitive personal information into project notes as a support request. Project notes stay in your browser and are not delivered to the operator.",
-        ],
-      },
-      {
-        title: "Managing locally saved information",
-        paragraphs: [
-          "Your analyses and attached documents are saved in this browser. To remove them, clear PropertyIQ's site data in your browser settings, including local storage and IndexedDB. Export any work you need first.",
-          "Downloaded backups and reports remain on your computer until you remove them. See the Privacy Policy for details about storage and your controls.",
         ],
       },
     ],
