@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import App from "./App";
 import ErrorBoundary from "./ui/ErrorBoundary";
 import "./styles.css";
+import "./ui/illustrated.css";
 import { startReveals } from "./ui/reveal";
 import { documentAssistant } from "./ui/routes";
 // Experimental document assistant page (src/ai/browser). Off in default builds; its
