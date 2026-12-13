@@ -1,3 +1,5 @@
+import DealBook from "./DealBook";
+import type { SavedAnalysis } from "../data/storage";
 import { useState, type CSSProperties } from "react";
 import {
   ArrowRight,
@@ -77,17 +79,27 @@ const blank: SetupValues = {
 export default function StartPage({
   onOpen,
   onAnnual,
+  openDeal,
 }: {
   onOpen: (launch?: WorkspaceLaunch) => void;
+  openDeal: (item: SavedAnalysis, where: "overview" | "cash" | "edit") => void;
   onAnnual: (a?: Assumptions, view?: "refinance" | "sellhold") => void;
 }) {
   const [description, setDescription] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [review, setReview] = useState(false);
   // Start page ↔ input review crossfade.
-  const showReview = (next: boolean) => swap(() => setReview(next));
+  const showReview = (next: boolean) =>
+    swap(() => {
+      setReview(next);
+      window.scrollTo(0, 0);
+    });
   const [guide, setGuide] = useState<Guide | null>(null);
-  const showGuide = (next: Guide | null) => swap(() => setGuide(next));
+  const showGuide = (next: Guide | null) =>
+    swap(() => {
+      setGuide(next);
+      window.scrollTo(0, 0);
+    });
   const [values, setValues] = useState<SetupValues>(blank);
   const [recognized, setRecognized] = useState<string[]>([]);
   const [intent, setIntent] = useState<Intent>("overview");
@@ -217,6 +229,16 @@ export default function StartPage({
           <Brand />
         </button>
         <nav aria-label="Start page">
+          {!review && !guide && (
+            <button
+              className="pi-book-link"
+              onClick={() =>
+                document.getElementById("deal-book")?.scrollIntoView()
+              }
+            >
+              Deal book
+            </button>
+          )}
           <a
             href="#how-it-works"
             onClick={() => {
@@ -230,6 +252,19 @@ export default function StartPage({
             Monthly planner <ArrowUpRight size={14} />
           </button>
           <ThemeToggle />
+          {!guide && !review && (
+            <button
+              className="pi-primary"
+              onClick={() => {
+                document.querySelector(".iq-hero")?.scrollIntoView();
+                document
+                  .getElementById("property-brief")
+                  ?.focus({ preventScroll: true });
+              }}
+            >
+              + New deal
+            </button>
+          )}
         </nav>
       </header>
       <main id="start-content">
@@ -548,6 +583,7 @@ export default function StartPage({
           </section>
         ) : (
           <>
+            <DealBook open={openDeal} />
             <section className="iq-hero">
               <h1>
                 {/* Words sharpen in one after another; the key phrase lands last. */}
