@@ -1,0 +1,1106 @@
+/* Illustrated deal book and shared application finishes. */
+@media screen {
+  :root {
+    --color-ink: #191b19;
+    --color-text: #383b37;
+    --color-muted: #5a5e59;
+    --color-surface: #fff;
+    --color-canvas: #fcfcfa;
+    --color-surface-soft: #f1f2ee;
+    --color-border: #dcded8;
+    --color-border-strong: #aeb2ab;
+    --pi-cost: #28403e;
+  }
+  [data-theme="light"]:not(:root) {
+    --pi-link: var(--pi-link-light);
+  }
+  :root[data-theme="dark"] {
+    --color-ink: #f5f5ef;
+    --color-text: #e1e3dc;
+    --color-muted: #b5bab4;
+    --color-canvas: #141615;
+    --color-surface: #1c1f1d;
+    --color-surface-soft: #262926;
+    --color-border: #383d38;
+    --color-border-strong: #656b65;
+    --pi-cost: #73bfa2;
+  }
+  :root,
+  :root[data-theme],
+  [data-theme="light"] {
+    --color-accent: var(--pi-link);
+    --color-accent-hover: var(--color-ink);
+    --color-blue-soft: color-mix(
+      in srgb,
+      var(--pi-accent) 8%,
+      var(--color-surface)
+    );
+    --color-key-from: var(--pi-link);
+    --color-key-to: var(--pi-link);
+    --color-card-border: var(--color-border);
+    --color-glow-a: transparent;
+    --color-glow-b: transparent;
+    --radius-panel: 4px;
+    --radius-hero: 6px;
+    --radius-control: 4px;
+    --font-sans: "Helvetica Neue", Arial, sans-serif;
+    --font-display: var(--font-sans);
+    --shadow-sm: none;
+    --shadow-panel: none;
+    --shadow-card: none;
+    --shadow-control: none;
+  }
+  body .iq-start,
+  body .iq-start-header,
+  body .topbar,
+  body .nav-sidebar {
+    background: var(--color-canvas);
+    box-shadow: none;
+  }
+  body .brand {
+    display: inline-flex;
+    gap: 9px;
+    align-items: center;
+    letter-spacing: -0.055em;
+    color: var(--color-ink);
+    font-size: clamp(21px, 2.2vw, 32px);
+    font-weight: 700;
+  }
+  body .brand .iq-brand-name {
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+  }
+  body .brand .iq-brand-mark {
+    width: 1.12em;
+    height: 1.12em;
+    flex: none;
+  }
+  body .iq-start-header {
+    padding-inline: max(5.2vw, (100vw - 1440px)/2);
+    height: 82px;
+    gap: 6vw;
+    position: relative;
+  }
+  body .iq-start-header nav {
+    flex: 1;
+    gap: clamp(12px, 2vw, 36px);
+    font-size: 16px;
+  }
+  body .iq-start-header nav .iq-header-pill {
+    margin-right: auto;
+    padding: 0;
+    color: var(--color-ink);
+    background: none;
+    font-size: inherit;
+  }
+  body .iq-start-header nav .pi-book-link {
+    font-weight: bold;
+    border-bottom: 2px solid;
+    padding-block: 29px;
+  }
+  body .iq-start-header nav button:hover,
+  body .iq-start-header nav a:hover {
+    color: var(--pi-link);
+  }
+  .pi-home,
+  .pi-dialog,
+  .pi-highlights,
+  .pi-live {
+    color: var(--color-ink);
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  :is(.pi-home, .pi-dialog, .pi-highlights, .pi-actions) button,
+  body .pi-settings {
+    background: none;
+    color: inherit;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    cursor: pointer;
+    min-height: 36px;
+  }
+  :is(.pi-home, .pi-dialog, .pi-highlights) button:hover,
+  body .pi-settings:hover {
+    color: var(--pi-link);
+  }
+  body .iq-start-header nav button.pi-settings,
+  body button.pi-settings {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    min-width: 32px;
+    color: var(--color-ink);
+  }
+  .pi-home {
+    width: 89.6%;
+    max-width: 1440px;
+    margin: clamp(34px, 4vw, 70px) auto;
+  }
+  .pi-hero {
+    display: grid;
+    grid-template-columns: 52% minmax(0, 1fr);
+    gap: 5%;
+    align-items: stretch;
+  }
+  .pi-art {
+    position: relative;
+    min-height: min(41vw, 665px);
+    isolation: isolate;
+    background: #d4e4e9;
+    overflow: hidden;
+  }
+  .pi-scene,
+  .pi-scene > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+  }
+  .pi-pager,
+  .pi-time:not([hidden]) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 11px;
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    padding: 3px 6px;
+    background: #fcfcfa;
+    color: #191b19;
+    border-radius: 3px;
+    font-size: 14px;
+  }
+  .pi-pager span {
+    color: #696d69;
+  }
+  .pi-pager button,
+  .pi-time button {
+    width: 38px;
+  }
+  .pi-art button:hover {
+    color: var(--pi-link-light);
+  }
+  .pi-art button svg,
+  .pi-actions svg,
+  #deal-book svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 1.7;
+  }
+  .pi-time:not([hidden]) {
+    left: auto;
+    right: 20px;
+    gap: 1px;
+  }
+  .pi-time input[type="range"] {
+    appearance: auto;
+    accent-color: var(--pi-link-light);
+    padding: 0;
+    width: 80px;
+    cursor: ew-resize;
+    min-height: 26px;
+  }
+  .pi-story {
+    align-self: center;
+    min-width: 0;
+    container-type: inline-size;
+  }
+  .pi-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: clamp(13px, 2.8cqw, 16px);
+  }
+  .pi-meta:before {
+    content: "";
+    height: 8px;
+    width: 8px;
+    background: var(--pi-mark);
+  }
+  .pi-meta i {
+    height: 14px;
+    width: 1px;
+    background: var(--border);
+  }
+  .pi-story h2 {
+    font: 400 clamp(42px, 14.5cqw, 96px) / 1.04 var(--font-sans);
+    letter-spacing: -0.075em;
+    margin: 9px 0 5px;
+  }
+  .pi-story h2.long {
+    font-size: 10cqw;
+  }
+  .pi-story h2 button {
+    letter-spacing: inherit;
+    text-align: left;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+    display: block;
+  }
+  .pi-story > p {
+    font-size: clamp(16px, 3.5cqw, 21px);
+    color: var(--muted);
+    letter-spacing: -0.025em;
+    margin: 0 0 5.5cqw;
+    overflow-wrap: anywhere;
+  }
+  .pi-returns {
+    display: flex;
+    gap: 10px;
+    align-items: end;
+    justify-content: space-between;
+    padding: clamp(15px, 1.45vw, 27px) 0;
+    border-block: 1px solid var(--border);
+    container-type: inline-size;
+  }
+  .pi-returns span {
+    font-size: clamp(12px, 3.3cqw, 16px);
+    color: var(--muted);
+  }
+  .pi-returns > div:first-child span {
+    color: var(--color-ink);
+  }
+  .pi-returns strong {
+    display: block;
+    font-size: clamp(19px, 6.4cqw, 43px);
+    font-weight: 400;
+    letter-spacing: -0.065em;
+    line-height: 1.08;
+    margin-top: 5px;
+    overflow-wrap: anywhere;
+  }
+  .pi-returns > div:first-child strong {
+    font-size: clamp(28px, 10.4cqw, 70px);
+  }
+  .pi-row,
+  .pi-line,
+  .pi-years {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .pi-curve,
+  .pi-ledger {
+    min-width: 0;
+    container-type: inline-size;
+  }
+  .pi-curve {
+    display: flex;
+    flex-direction: column;
+  }
+  .pi-story .pi-curve {
+    margin: 4cqw 0;
+  }
+  .pi-curve .pi-row,
+  .pi-ledger .pi-row {
+    font-size: clamp(12px, 3.4cqw, 16px);
+    flex-wrap: wrap;
+  }
+  .pi-row select {
+    font: inherit;
+    font-weight: 600;
+    padding: 4px 0;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    background: var(--canvas);
+    min-height: 36px;
+    width: auto;
+  }
+  .pi-curve .pi-row span {
+    color: var(--muted);
+  }
+  .pi-curve b {
+    color: var(--color-ink);
+    margin-left: 6px;
+    font-weight: 500;
+  }
+  .pi-curve > svg {
+    display: block;
+    width: 100%;
+    height: 19cqw;
+    flex: 1 0 19cqw;
+    min-height: 84px;
+    cursor: crosshair;
+  }
+  .pi-years {
+    overflow-x: auto;
+  }
+  .pi-years button {
+    flex: none;
+    font-size: clamp(12px, 2.6cqw, 14px);
+    min-height: 32px;
+    color: var(--muted);
+  }
+  .pi-years button[aria-pressed="true"] {
+    color: var(--color-ink);
+    font-weight: bold;
+  }
+  .pi-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .pi-actions button.pi-outline,
+  body button.pi-primary,
+  body .iq-start-header nav button.pi-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-ink);
+    border: 1px solid var(--color-ink);
+    border-radius: 4px;
+    color: var(--canvas);
+    min-height: 44px;
+    font-size: 15px;
+    padding: 10px 22px;
+    gap: 11px;
+    cursor: pointer;
+  }
+  .pi-actions button.pi-outline {
+    background: none;
+    color: var(--color-ink);
+    border-color: var(--color-border-strong);
+  }
+  .pi-story .pi-actions button {
+    min-height: 48px;
+    font-size: clamp(14px, 3cqw, 17px);
+  }
+  .pi-actions button.pi-outline:hover {
+    background: var(--color-surface-soft);
+  }
+  body button.pi-primary:hover,
+  body .iq-start-header nav button.pi-primary:hover {
+    background: var(--pi-link);
+    border-color: var(--pi-link);
+    color: var(--canvas);
+  }
+  #deal-book {
+    margin-top: clamp(32px, 4.5vw, 80px);
+    scroll-margin-top: 24px;
+  }
+  #deal-book h2 {
+    font-size: clamp(29px, 2.7vw, 44px);
+    letter-spacing: -0.055em;
+    font-weight: 400;
+    margin: 0;
+  }
+  #deal-book sup {
+    font-size: 14px;
+    color: var(--muted);
+    margin-left: 10px;
+    letter-spacing: 0;
+  }
+  #deal-book .table-scroll {
+    overflow: auto;
+    margin-top: 9px;
+    border: 0;
+    border-radius: 0;
+  }
+  #deal-book table {
+    width: 100%;
+    min-width: 0;
+    white-space: nowrap;
+    font-size: clamp(14px, 1.25vw, 18px);
+    border-collapse: collapse;
+  }
+  #deal-book th,
+  #deal-book td {
+    background: transparent;
+    text-align: right;
+    padding: 14px 12px;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    color: inherit;
+    vertical-align: middle;
+    letter-spacing: -0.015em;
+    text-transform: none;
+  }
+  #deal-book th {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  #deal-book tr > :first-child {
+    text-align: left;
+    padding-left: 0;
+  }
+  #deal-book tr > :last-child {
+    padding-right: 6px;
+  }
+  #deal-book td button {
+    font-size: 1.1em;
+    gap: 15px;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #deal-book td img {
+    width: 70px;
+    height: 58px;
+    object-fit: cover;
+  }
+  #deal-book small {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+  #deal-book .pi-item {
+    cursor: pointer;
+  }
+  #deal-book .pi-item:hover {
+    background: var(--color-surface-soft);
+  }
+  #deal-book .pi-item td:nth-child(5) {
+    font-weight: 600;
+  }
+  #deal-book .pi-item:hover svg {
+    color: var(--pi-link);
+  }
+
+  body .iq-hero {
+    scroll-margin-top: 8px;
+    border-top: 1px solid var(--border);
+    max-width: 1440px;
+    width: 90%;
+    padding: 52px 0;
+  }
+  body .iq-hero:before {
+    display: none;
+  }
+  body .iq-hero h1 {
+    font-size: clamp(30px, 3.5vw, 52px);
+    letter-spacing: -0.055em;
+    font-weight: 400;
+    margin: 0 auto;
+  }
+  .iq-hero h1 br {
+    display: none;
+  }
+  .iq-hero h1 .iq-word {
+    animation: none;
+    opacity: 1;
+    filter: none;
+    transform: none;
+    color: var(--color-ink);
+    background: none;
+    -webkit-text-fill-color: currentColor;
+  }
+  .iq-hero h1 .iq-key {
+    margin-left: 0.15em;
+  }
+  body .iq-composer {
+    box-shadow: none;
+    border: 1px solid var(--color-border-strong);
+  }
+  body .topbar {
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+  }
+  body .topbar .top-label,
+  body .nav-label {
+    display: none;
+  }
+  body .nav-sidebar {
+    padding: 32px 2vw;
+    width: clamp(234px, 20vw, 305px);
+  }
+  .pi-property {
+    display: grid;
+    gap: 4px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 20px;
+    margin: 0 0 20px;
+    overflow-wrap: anywhere;
+  }
+  .pi-property img {
+    width: 100%;
+    height: 110px;
+    object-fit: cover;
+    margin-bottom: 6px;
+  }
+  .pi-property strong {
+    font-size: 21px;
+    color: var(--color-ink);
+    letter-spacing: -0.04em;
+  }
+  .pi-property span {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  body .nav-sidebar nav button {
+    font-size: 14px;
+    font-weight: 400;
+    border-radius: 0;
+    min-height: 38px;
+  }
+  body .nav-sidebar nav button.active {
+    color: var(--color-ink);
+    font-weight: 600;
+    border-left: 3px solid var(--pi-mark);
+  }
+  body .nav-sidebar nav button svg {
+    display: none;
+  }
+  body .workspace-main {
+    min-width: 0;
+    padding: clamp(24px, 3.8vw, 64px);
+    width: 100%;
+    max-width: 1480px;
+    margin-inline: auto;
+  }
+  body .workspace-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 20px;
+  }
+  body .workspace-heading > div:first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  body .workspace-main .workspace-heading h1,
+  body .advanced .adv-heading h1 {
+    font-family: var(--font-display);
+    font-size: clamp(32px, 3.55vw, 56px);
+    letter-spacing: -0.06em;
+    font-weight: 400;
+    line-height: 1.1;
+    margin: 8px 0;
+  }
+  body .workspace-heading .badge {
+    display: inline-block;
+    font-weight: 400;
+    font-size: 13px;
+    border: 0;
+    background: none;
+    color: var(--pi-link);
+    padding: 0;
+    margin: 0 0 5px;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  body .workspace-heading p {
+    margin: 0;
+    color: var(--muted);
+  }
+  .pi-highlights {
+    margin-bottom: 28px;
+    container-type: inline-size;
+  }
+  .pi-good,
+  .pi-review {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-size: clamp(15px, 1.2vw, 19px);
+    margin: 0 0 22px;
+  }
+  .pi-good:before,
+  .pi-review:before {
+    content: "";
+    background: var(--color-success);
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex: none;
+  }
+  .pi-review:before {
+    background: var(--color-warning);
+  }
+  .pi-highlights .pi-returns strong {
+    font-size: clamp(22px, 4.2cqw, 46px);
+  }
+  .pi-highlights .pi-returns > div:first-child strong {
+    font-size: clamp(32px, 6.6cqw, 76px);
+  }
+  .pi-figs {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 4%;
+    padding: 34px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .pi-ledger {
+    border-left: 1px solid var(--border);
+    padding-left: 8%;
+    font-size: 15px;
+  }
+  .pi-ledger h3 {
+    font-size: 17px;
+    margin: 0;
+    letter-spacing: -0.015em;
+  }
+  .pi-ledger select {
+    font-weight: 400;
+  }
+  .pi-ledger .pi-row + .pi-row {
+    margin-top: 16px;
+    font-size: 15px;
+  }
+  .pi-stack {
+    height: 14px;
+    display: flex;
+    gap: 2px;
+    margin: 9px 0;
+  }
+  .pi-line {
+    padding: 11px 0;
+    font-size: clamp(14px, 4cqw, 16px);
+  }
+  .pi-line + .pi-line {
+    border-top: 1px solid var(--border);
+  }
+  .pi-line i {
+    width: 10px;
+    height: 10px;
+  }
+  .pi-line b {
+    margin-left: auto;
+    font-weight: 500;
+  }
+  .pi-line:last-of-type,
+  .pi-line:last-of-type b {
+    font-weight: 700;
+  }
+  .pi-ledger .negative {
+    color: var(--color-danger);
+  }
+  .pi-live {
+    position: sticky;
+    top: 0;
+    background: var(--color-surface);
+    z-index: 4;
+  }
+  .pi-live .pi-returns {
+    padding: 10px;
+  }
+  body .mobile-assumptions {
+    scroll-margin-top: 80px;
+    min-width: 0;
+  }
+  body .analysis-layout {
+    grid-template-columns: minmax(270px, 27%) minmax(0, 1fr);
+  }
+  body .workspace .assumptions,
+  body .workspace .metric,
+  body .workspace .panel,
+  body .adv-card {
+    box-shadow: none;
+  }
+  body .workspace .assumptions summary {
+    font-size: 15px;
+  }
+  body .assumptions .field {
+    font-size: 14px;
+  }
+  .pi-dialog {
+    position: fixed;
+    box-sizing: border-box;
+    width: min(560px, 94vw);
+    max-height: 94dvh;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--canvas);
+    overflow: auto;
+  }
+  .pi-dialog::backdrop {
+    background: rgb(10 14 11 / 52%);
+  }
+  .pi-preferences {
+    padding: clamp(20px, 4vw, 38px);
+  }
+  .pi-dialog .brand {
+    font-size: 22px;
+  }
+  .pi-dialog h2 {
+    font-size: 44px;
+    font-weight: 400;
+    letter-spacing: -0.06em;
+    margin: 24px 0 0;
+  }
+  .pi-dialog h3 {
+    font-size: 18px;
+    letter-spacing: -0.025em;
+    margin: 25px 0 9px;
+  }
+  .pi-dialog p {
+    color: var(--muted);
+    line-height: 1.5;
+    margin: 10px 0 18px;
+  }
+  .pi-dialog .pi-row:last-child {
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+  }
+  .pi-modes,
+  .pi-swatches,
+  .pi-custom,
+  .pi-custom label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pi-modes button {
+    flex: 1;
+    padding: 13px 0;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 4px;
+  }
+  .pi-modes button[aria-pressed="true"] {
+    border-color: var(--pi-link);
+    color: var(--pi-link);
+    background: var(--color-blue-soft);
+  }
+  .pi-swatches {
+    justify-content: space-between;
+    gap: 5px;
+  }
+  .pi-swatches button {
+    border-radius: 50%;
+    min-height: 0;
+    width: min(9vw, 37px);
+    aspect-ratio: 1;
+    color: white;
+  }
+  .pi-swatches button[aria-pressed="true"] {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  .pi-swatches button svg {
+    stroke: white;
+    filter: drop-shadow(0 1px 2px #000);
+  }
+  .pi-custom {
+    margin: 26px 0 18px;
+    gap: 18px;
+  }
+  .pi-custom input {
+    max-width: 110px;
+    height: 40px;
+    color: var(--color-ink);
+    padding: 6px;
+    background: var(--surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: 4px;
+    font: 16px monospace;
+  }
+  .pi-custom input[type="color"] {
+    width: 56px;
+    padding: 2px;
+    cursor: pointer;
+  }
+  @media (max-width: 1150px) {
+    body .nav-sidebar {
+      width: 200px;
+      padding: 24px 14px;
+    }
+    body .workspace-main {
+      padding: 24px;
+    }
+    .pi-hero {
+      grid-template-columns: 48% minmax(0, 1fr);
+      gap: 4%;
+    }
+    .pi-story .pi-actions button {
+      padding-inline: 14px;
+    }
+    body .iq-start-header {
+      gap: 3vw;
+      padding-inline: 4vw;
+    }
+    body .iq-start-header nav {
+      font-size: 14px;
+    }
+  }
+  @media (max-width: 1000px) {
+    body .nav-sidebar {
+      width: 100%;
+      padding: 10px 16px;
+      border-right: 0;
+    }
+    .pi-property {
+      display: none;
+    }
+    body .workspace {
+      display: block;
+    }
+    body .analysis-layout {
+      grid-template-columns: 1fr;
+    }
+    body .iq-start-header nav .pi-book-link {
+      display: none;
+    }
+    .pi-ledger {
+      padding-left: 5%;
+    }
+    .pi-figs {
+      grid-template-columns: 1.25fr 1fr;
+    }
+  }
+  @media (max-width: 850px) {
+    body .iq-start-header nav > a {
+      display: none;
+    }
+    body .iq-start-header nav {
+      justify-content: flex-end;
+    }
+    body .iq-start-header nav .iq-header-pill {
+      margin-right: 0;
+    }
+    .pi-story .pi-actions {
+      gap: 6px;
+    }
+    .pi-story .pi-actions button {
+      padding-inline: 10px;
+      gap: 6px;
+    }
+    .pi-time:not([hidden]),
+    .pi-pager {
+      bottom: 10px;
+      left: 10px;
+      padding: 0 2px;
+      gap: 5px;
+    }
+    .pi-time:not([hidden]) {
+      left: auto;
+      right: 10px;
+      gap: 0;
+    }
+    .pi-time input[type="range"] {
+      width: 55px;
+    }
+    .pi-time button,
+    .pi-pager button {
+      width: 35px;
+    }
+  }
+  @media (max-width: 760px) {
+    body .iq-start-header {
+      padding: 0 5%;
+      height: 63px;
+      gap: 5px;
+    }
+    body .iq-start-header nav {
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+    body .iq-start-header nav button.pi-primary {
+      min-height: 36px;
+      padding: 7px 12px;
+      font-size: 14px;
+    }
+    body .iq-start-header nav .iq-header-pill {
+      font-size: 13px;
+    }
+    .pi-home {
+      margin: 20px auto 32px;
+      width: 90%;
+    }
+    .pi-hero {
+      grid-template-columns: 100%;
+      gap: 22px;
+    }
+    .pi-art {
+      min-height: 0;
+      width: 100%;
+      height: clamp(168px, 61.2vw, 420px);
+      max-height: max(168px, 42vh);
+    }
+    .pi-meta {
+      gap: 9px;
+    }
+    .pi-story h2 {
+      margin: 7px 0 3px;
+    }
+    .pi-story > p {
+      margin-bottom: 17px;
+    }
+    .pi-story .pi-actions button {
+      flex: 1 1 auto;
+      min-height: 44px;
+    }
+    .pi-story .pi-curve {
+      margin: 10px 0 14px;
+    }
+    .pi-figs {
+      grid-template-columns: 100%;
+      gap: 24px;
+      padding: 20px 0;
+    }
+    .pi-ledger {
+      border-left: none;
+      padding: 16px 0 0;
+      border-top: 1px solid var(--border);
+    }
+    .pi-highlights .pi-returns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+    .pi-highlights .pi-returns strong {
+      font-size: 27px;
+    }
+    .pi-highlights .pi-returns > div:first-child strong {
+      font-size: 36px;
+    }
+    .pi-highlights .pi-returns span {
+      font-size: 14px;
+    }
+    body .workspace-main {
+      padding: 18px 16px;
+    }
+    body .workspace-heading {
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    body .workspace-heading .pi-actions button {
+      min-height: 40px;
+      padding: 8px 15px;
+      font-size: 14px;
+    }
+    body .topbar,
+    body .topbar-links {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    body .nav-sidebar {
+      padding: 8px 5%;
+    }
+    .pi-row button {
+      font-size: 14px;
+    }
+    #deal-book:has(.pi-item)
+      tr
+      > :is(:nth-child(2), :nth-child(3), :nth-child(4), :last-child) {
+      display: none;
+    }
+    #deal-book td img {
+      width: 46px;
+      height: 46px;
+    }
+    #deal-book th,
+    #deal-book td {
+      padding: 10px 4px;
+    }
+    #deal-book td button {
+      gap: 9px;
+      font-size: 16px;
+    }
+    #deal-book small {
+      font-size: 12px;
+    }
+  }
+  @media (max-width: 600px) {
+    body .iq-start-header {
+      height: auto;
+      min-height: 65px;
+      flex-wrap: wrap;
+      padding-block: 12px;
+    }
+    body .iq-start-header nav {
+      display: contents;
+    }
+    body .iq-start-header .brand {
+      margin-right: auto;
+      font-size: 21px;
+      gap: 6px;
+    }
+    body .iq-start-header nav .iq-header-pill {
+      order: 5;
+      width: calc(100% - 82px);
+      text-align: left;
+      justify-content: flex-start;
+      min-height: 30px;
+      padding: 3px 0 0;
+    }
+    body .iq-start-header nav .theme-toggle {
+      order: 6;
+    }
+    body .iq-start-header nav .pi-settings {
+      padding: 4px;
+    }
+    body .annual-topbar .topbar-links {
+      display: flex;
+      align-items: center;
+      flex-flow: row wrap;
+      justify-content: space-between;
+      width: 100%;
+    }
+    body .annual-topbar .topbar-links .theme-toggle {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+    }
+    body .annual-topbar .topbar-links .pi-settings {
+      position: absolute;
+      top: 10px;
+      right: 88px;
+    }
+    body .annual-topbar {
+      position: relative;
+      display: flex;
+      height: auto;
+      padding: 12px 16px;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    body .annual-topbar .topbar-links .button {
+      flex: 1;
+    }
+    body .annual-topbar .topbar-links .privacy-pill {
+      display: none;
+    }
+    .pi-modes button {
+      flex-direction: column;
+      gap: 4px;
+      font-size: 14px;
+    }
+  }
+  @media (max-width: 380px) {
+    .pi-story .pi-actions button {
+      font-size: 13px;
+      padding: 6px;
+    }
+    .pi-story .pi-actions svg {
+      display: none;
+    }
+    .pi-time input[type="range"] {
+      width: 40px;
+    }
+    .pi-pager {
+      gap: 3px;
+    }
+    body .iq-start-header .brand {
+      font-size: 18px;
+    }
+    body .iq-start-header nav button.pi-primary {
+      padding-inline: 9px;
+    }
+  }
+}
+@media print {
+  .pi-settings,
+  .pi-highlights,
+  .pi-live,
+  .workspace-heading .pi-actions,
+  .pi-property {
+    display: none !important;
+  }
+}
