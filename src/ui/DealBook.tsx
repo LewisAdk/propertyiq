@@ -23,10 +23,6 @@ import { calculate } from "../finance/model";
 import { criteriaOf, judge, quickActuals } from "../finance/criteria";
 import { decodeSaved, STORAGE_KEY, type SavedAnalysis } from "../data/storage";
 import { originOf } from "../data/provenance";
-import brick from "./cover0.svg";
-import stone from "./cover1.svg";
-import glass from "./cover2.svg";
-const covers = [brick, stone, glass];
 const raw = [
   () => import("./cover0.svg?raw"),
   () => import("./cover1.svg?raw"),
@@ -214,10 +210,36 @@ const styleIndex = (a: Assumptions) =>
     0,
     examples.findIndex((e) => e.name === a.name),
   );
+function Thumbnail({ index }: { index: number }) {
+  const [src, setSrc] = useState<string>();
+  useEffect(() => {
+    let active = true;
+    let url = "";
+    raw[index]()
+      .then(({ default: svg }) => {
+        if (!active) return;
+        const still = svg
+          .replace("@media (prefers-reduced-motion:no-preference)", "@media all")
+          .replaceAll("5.6s linear both", "5.6s linear both paused")
+          .replace(
+            "</style>",
+            "@media (prefers-color-scheme: dark) { * { animation-delay: -5.6s !important } }</style>",
+          );
+        url = URL.createObjectURL(new Blob([still], { type: "image/svg+xml" }));
+        setSrc(url);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [index]);
+  return <img alt="" src={src} style={{ colorScheme: "inherit" }} />;
+}
 export function PropertyLabel({ a }: { a: Assumptions }) {
   return (
     <div className="pi-property">
-      <img src={covers[styleIndex(a)]} alt="" />
+      <Thumbnail index={styleIndex(a)} />
       <strong>{title(a)}</strong>
       <span>{a.location}</span>
     </div>
@@ -243,7 +265,7 @@ function Illustration({
     const theme = () =>
       document.documentElement.dataset.theme === "dark" ? 1 : 0;
     let target = theme();
-    let position = target ? 0 : 1;
+    let position = target;
     let animations: Animation[] = [];
     function paint(value: number) {
       position = value;
@@ -285,8 +307,7 @@ function Illustration({
         animations = el.getAnimations({ subtree: true });
         for (const animation of animations) animation.pause();
         target = theme();
-        paint(target ? 0 : 1);
-        seek(target, true);
+        paint(target);
         control.current = seek;
         show(!media.matches && animations.length > 0);
         media.addEventListener("change", preference);
@@ -311,7 +332,6 @@ function Illustration({
         role="img"
         aria-label="Architectural illustration"
         ref={frame}
-        style={{ backgroundImage: "url(" + covers[index % 3] + ")" }}
         onTouchStart={(e) => {
           touch.current = [e.touches[0].clientX, e.touches[0].clientY];
         }}
@@ -751,7 +771,7 @@ export default function DealBook({
                     >
                       <td>
                         <button>
-                          <img alt="" src={covers[i % 3]} />
+                          <Thumbnail index={i % 3} />
                           <span>
                             {title(d.a)}
                             <small>
