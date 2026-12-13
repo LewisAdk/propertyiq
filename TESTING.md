@@ -1,8 +1,14 @@
 # PropertyIQ verification
 
-Verification date: October 9, 2026. Release: 2.6.0.
+## Illustrated release · December 13, 2026
 
-## Results
+[Release checks](https://github.com/LewisAdk/propertyiq/actions/runs/49089484290) for [PR #4](https://github.com/LewisAdk/propertyiq/pull/4) ran 275 unit tests and 211 browser checks successfully. Eleven browser-specific checks were skipped by design. A separate pull request run needed one retry for the mobile WebKit Decisions heading. Five subsequent local repeats passed.
+
+The follow-up tests in [illustrated.spec.ts](e2e/illustrated.spec.ts) cover repeated navigation to Step 1 and the day and night states of each building. Run them with `pnpm exec playwright test e2e/illustrated.spec.ts`. Current screenshots are linked in the [README](README.md#inside-propertyiq).
+
+## Archived verification · October 9, 2026 · 2.6.0
+
+### Results
 
 | Check | Result |
 |---|---|

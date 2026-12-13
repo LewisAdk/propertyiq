@@ -234,43 +234,63 @@ function Illustration({
 }) {
   const frame = useRef<HTMLDivElement>(null),
     range = useRef<HTMLInputElement>(null),
-    motion = useRef<Animation[]>([]),
-    start = useRef(0);
+    control = useRef<(to: number, animate: boolean) => void>(() => {});
   const [ready, show] = useState(false);
-  const scrub = (t: number) => {
-    start.current = t;
-    motion.current.forEach((anim) => {
-      anim.pause();
-      anim.currentTime = t * 5600;
-    });
-    if (range.current) range.current.value = String(t * 1000);
-  };
   useEffect(() => {
     let cancelled = false,
       raf = 0;
     const media = matchMedia("(prefers-reduced-motion: reduce)");
-    function stop() {
-      if (media.matches) scrub(0);
+    const theme = () =>
+      document.documentElement.dataset.theme === "dark" ? 1 : 0;
+    let target = theme();
+    let position = target ? 0 : 1;
+    let animations: Animation[] = [];
+    function paint(value: number) {
+      position = value;
+      for (const animation of animations) animation.currentTime = value * 5600;
+      if (range.current) range.current.value = String(value * 1000);
     }
-    media.addEventListener("change", stop);
+    function seek(to: number, animate: boolean) {
+      cancelAnimationFrame(raf);
+      const from = position;
+      if (!animate || media.matches || from === to) return paint(to);
+      const start = performance.now();
+      const duration = 2400 * Math.abs(to - from);
+      function tick(now: number) {
+        if (cancelled) return;
+        const fraction = Math.max(0, Math.min(1, (now - start) / duration));
+        paint(from + (to - from) * fraction);
+        if (fraction < 1) raf = requestAnimationFrame(tick);
+      }
+      raf = requestAnimationFrame(tick);
+    }
+    function sync() {
+      if (target === theme()) return;
+      target = theme();
+      seek(target, true);
+    }
+    function preference() {
+      seek(target, false);
+      show(!media.matches && animations.length > 0);
+    }
     raw[index % 3]()
       .then(({ default: svg }) => {
         const el = frame.current;
         if (!el || cancelled) return;
-        // The SVGs are trusted, bundled artwork. No property or file content enters this tree.
-        el.innerHTML = svg;
-        motion.current = el.getAnimations({ subtree: true });
-        if (start.current > 0 || media.matches) scrub(start.current);
-        function read() {
-          const time = motion.current[0]?.currentTime;
-          if (cancelled || typeof time !== "number") return;
-          start.current = Math.min(1, time / 5600);
-          if (range.current) range.current.value = String(start.current * 1000);
-          if (motion.current[0]?.playState === "running")
-            raf = requestAnimationFrame(read);
-        }
-        read();
-        show(motion.current.length > 0);
+        // Use the bundled keyframes as a paused timeline, including for static night mode.
+        el.innerHTML = svg.replace(
+          "@media (prefers-reduced-motion:no-preference)",
+          "@media all",
+        );
+        animations = el.getAnimations({ subtree: true });
+        for (const animation of animations) animation.pause();
+        target = theme();
+        paint(target ? 0 : 1);
+        seek(target, true);
+        control.current = seek;
+        show(!media.matches && animations.length > 0);
+        media.addEventListener("change", preference);
+        window.addEventListener("propertyiq:theme", sync);
       })
       .catch(() => {
         if (!cancelled) show(false);
@@ -278,7 +298,9 @@ function Illustration({
     return () => {
       cancelled = true;
       cancelAnimationFrame(raf);
-      media.removeEventListener("change", stop);
+      media.removeEventListener("change", preference);
+      window.removeEventListener("propertyiq:theme", sync);
+      control.current = () => {};
     };
   }, [index]);
   const touch = useRef<[number, number]>([0, 0]);
@@ -314,7 +336,7 @@ function Illustration({
         </button>
       </div>
       <div className="pi-time" hidden={!ready}>
-        <button onClick={() => scrub(0)} aria-label="Daylight">
+        <button onClick={() => control.current(0, true)} aria-label="Daylight">
           <Sun />
         </button>
         <input
@@ -324,9 +346,11 @@ function Illustration({
           min="0"
           max="1000"
           defaultValue="0"
-          onInput={(e) => scrub(e.currentTarget.valueAsNumber / 1000)}
+          onInput={(e) =>
+            control.current(e.currentTarget.valueAsNumber / 1000, false)
+          }
         />
-        <button onClick={() => scrub(1)} aria-label="Night">
+        <button onClick={() => control.current(1, true)} aria-label="Night">
           <Moon />
         </button>
       </div>

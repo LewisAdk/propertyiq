@@ -1,5 +1,13 @@
 # Changelog
 
+## December 13, 2026 · Illustrated deal book
+
+- Compare saved analyses with three fictional deals. Open a deal for the return verdict, exit assumption, annual income allocation and funding gaps.
+- Copy a quick analysis into an independent monthly project. The confirmation explains which inputs carry over.
+- Choose a custom accent and light, dark or system appearance. The three illustrations follow the theme in both directions and support manual time adjustment and reduced motion.
+- Jump to Step 1 from **How it works** on desktop and phones.
+- Kept the financial engines, local backup formats, document assistant and research models unchanged.
+
 ## 2.6.0 — Criteria and decision calculators
 
 - Investment criteria: your own minimum return, minimum Year 1 DSCR, maximum equity and minimum Year 1 cash-on-cash, saved with each analysis or project. Each shows meets, misses or not enough information; a blank or uncalculable target is never a pass. Quick analysis shows them in the deal summary; the Monthly planner in Decision Lab.

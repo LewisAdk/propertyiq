@@ -1,3 +1,4 @@
+import { flushSync } from "react-dom";
 import DealBook from "./DealBook";
 import type { SavedAnalysis } from "../data/storage";
 import { useState, type CSSProperties } from "react";
@@ -242,8 +243,12 @@ export default function StartPage({
           <a
             href="#how-it-works"
             onClick={() => {
-              showReview(false);
-              showGuide(null);
+              // Mount the target before native anchor navigation, without resetting scroll.
+              if (review || guide)
+                flushSync(() => {
+                  setReview(false);
+                  setGuide(null);
+                });
             }}
           >
             How it works

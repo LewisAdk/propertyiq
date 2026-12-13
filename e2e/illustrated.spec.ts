@@ -49,3 +49,48 @@ test("artwork follows motion preferences and can be scrubbed", async ({
   await page.locator(".pi-time button").last().click();
   await expect(page.getByLabel("Illustration time of day")).toHaveValue("1000");
 });
+
+test("How it works stays at Step 1 on first and repeated visits", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const link = page.getByRole("link", { name: "How it works", exact: true });
+  for (let visit = 0; visit < 2; visit++) {
+    await link.click();
+    await expect(page).toHaveURL(/#how-it-works$/);
+    await page.evaluate(
+      () =>
+        new Promise<void>((done) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => done())),
+        ),
+    );
+    await expect(
+      page.getByText("Step 1 of 3", { exact: true }),
+    ).toBeInViewport();
+  }
+});
+
+test("every building follows dark mode in both directions", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  await page.emulateMedia({
+    reducedMotion: "no-preference",
+    colorScheme: "light",
+  });
+  await page.goto("/");
+  const slider = page.getByLabel("Illustration time of day");
+  const toggle = page.getByRole("switch", { name: "Dark mode" });
+  const sky = page.locator(".pi-scene .iq-navy").first();
+  for (let i = 0; i < 3; i++) {
+    if (i) await page.getByRole("button", { name: "Next property" }).click();
+    await expect(slider).toBeVisible();
+    await expect(slider).toHaveValue("0");
+    await toggle.click();
+    await expect(slider).toHaveValue("1000");
+    await expect(sky).toHaveCSS("opacity", "1");
+    await toggle.click();
+    await expect(slider).toHaveValue("0");
+    await expect(sky).toHaveCSS("opacity", "0");
+  }
+});
